@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المسابقة الرمضانية - مدرسة الصبيخي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <div id="loading-overlay">
+        <div class="spinner mb-6" style="width: 60px; height: 60px; border: 6px solid #7dd3fc; border-top: 6px solid #fbbf24; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+        <h2 class="text-2xl font-black text-white italic">جاري تحميل المسابقة...</h2>
+    </div>
+
+    <!-- Official Header Section -->
+    <div class="official-header">
+        <h2 class="text-base md:text-xl font-black text-white mb-0.5">سلطنة عُمان</h2>
+        <h2 class="text-base md:text-xl font-black text-white mb-0.5">وزارة التعليم</h2>
+        <h3 class="text-xs md:text-base font-bold text-sky-100 mb-0.5">المديرية العامة للتربية والتعليم بمحافظة الباطنة شمال</h3>
+        <h3 class="text-xs md:text-base font-bold text-sky-100 mb-0.5">مدرسة الصبيخي للتعليم الأساسي ( 5-10 ) بنين</h3>
+        <h4 class="text-xs md:text-base font-bold text-fbbf24 mb-1">قسم التربية الإسلامية</h4>
+        <h1 class="ramadan-title text-3xl md:text-5xl font-black">المسابقة الرمضانية</h1>
+    </div>
+
+    <div class="main-container flex flex-col items-center w-full">
+        <div id="grade-switcher" class="w-full flex justify-center gap-2 md:gap-3 my-4 overflow-x-auto py-2"></div>
+
+        <header class="text-center mb-6 px-4">
+            <div class="bg-sky-500 border-4 border-fbbf24 px-6 py-2 rounded-full inline-flex items-center gap-4 shadow-xl">
+                <span id="grade-icon-main" class="text-2xl">🎒</span>
+                <p id="current-grade-title" class="text-white text-xl md:text-2xl font-black italic">مسابقة الصف الخامس</p>
+            </div>
+            <div id="tie-breaker-indicator" class="hidden font-black mt-4 text-2xl md:text-3xl drop-shadow-2xl text-yellow-300" style="animation: flash 0.8s infinite alternate;">⚠️ وضع جولة الحسم (سؤال فاصل)</div>
+        </header>
+
+        <div id="teams-board" class="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6"></div>
+
+        <div class="w-full flex flex-wrap justify-between items-center mb-8 glass-panel-vibrant p-4 md:p-6 rounded-[2rem] gap-4 shadow-2xl border-white/20">
+            <div class="flex items-center gap-4 bg-sky-950/40 p-3 rounded-2xl border border-sky-300 shadow-inner">
+                <span class="text-fbbf24 font-black text-lg">الفريق الحالي:</span>
+                <select id="active-team-selector" class="bg-sky-700 border-2 border-fbbf24 text-white font-black text-base px-4 py-1.5 rounded-xl outline-none cursor-pointer" onchange="window.changeActiveTeam()"></select>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="window.resetSessionUI()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-2xl text-base font-black shadow-lg border-2 border-sky-300">🏠 الرئيسية</button>
+                <button onclick="window.endCompetition()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-2xl text-base font-black shadow-lg border-2 border-red-400">🏁 إنهاء</button>
+                <button onclick="window.toggleAdmin()" class="bg-sky-800 hover:bg-sky-900 text-white px-5 py-2.5 rounded-2xl text-base font-black shadow-lg border-2 border-sky-400">⚙️ الإعدادات</button>
+            </div>
+        </div>
+
+        <div id="boxes-container-wrapper" class="w-full mb-16">
+            <div id="boxes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full"></div>
+        </div>
+    </div>
+
+    <!-- Question Modal -->
+    <div id="question-modal" class="fixed inset-0 hidden flex items-center justify-center z-50 p-4" style="background: rgba(3, 105, 161, 0.85); backdrop-filter: blur(15px);">
+        <div class="glass-panel-vibrant modal-inner rounded-[3rem] relative border-8 border-sky-300 shadow-2xl overflow-hidden">
+            <div id="timer-glow" class="absolute inset-0 pointer-events-none transition-all duration-500 opacity-0 bg-red-500/20"></div>
+            <div class="absolute top-0 left-0 w-full h-4 bg-sky-950/30">
+                <div id="timer-bar" class="h-full bg-fbbf24 w-full shadow-[0_0_25px_#fbbf24] transition-all duration-1000"></div>
+            </div>
+            <div class="flex flex-col items-center mb-4 mt-4">
+                <div id="modal-timer-text" class="text-white font-black text-5xl md:text-6xl font-mono bg-sky-950/60 px-6 py-2 rounded-2xl border-4 border-sky-300 shadow-2xl">00:30</div>
+            </div>
+            <div class="flex justify-center mb-4">
+                <div id="modal-team-turn" class="bg-fbbf24 text-black px-6 py-1.5 rounded-full text-xl md:text-2xl font-black border-4 border-white shadow-xl"></div>
+            </div>
+            <div id="modal-content" class="text-center relative z-10">
+                <h2 id="modal-question-title" class="text-2xl md:text-3xl font-black mb-6 text-white leading-snug">السؤال</h2>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 max-h-[40vh] overflow-y-auto px-2 py-1"></div>
+                <div id="feedback" class="mt-6 text-2xl md:text-3xl font-black hidden p-5 rounded-[2rem] shadow-2xl border-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="fixed inset-0 hidden overflow-y-auto z-[60] p-4" style="background: rgba(3, 105, 161, 0.9); backdrop-filter: blur(15px);">
+        <div class="glass-panel-vibrant w-full max-w-6xl mx-auto my-4 rounded-[3rem] p-6 md:p-10 border-white/30 text-white">
+            <div class="flex justify-between items-center mb-8 border-b-4 border-fbbf24 pb-6">
+                <h2 class="text-3xl md:text-4xl font-black italic">⚙️ لوحة التحكم (<span id="admin-grade-label">صف 5</span>)</h2>
+                <button onclick="window.toggleAdmin()" class="bg-red-600 text-white w-12 h-12 rounded-full text-3xl hover:bg-red-700 flex items-center justify-center font-black">&times;</button>
+            </div>
+
+            <div class="bg-green-900/40 p-5 rounded-[2rem] border-2 border-green-400 mb-8 flex flex-wrap justify-between items-center gap-4">
+                <h3 class="text-green-300 font-black text-lg italic">💾 حفظ البيانات دائمًا</h3>
+                <button onclick="window.saveToCloud()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl font-black text-base shadow-xl border-2 border-white">حفظ سحابي</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+                <div class="bg-sky-800/60 p-4 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-1.5 text-xs underline decoration-wavy">نصيب الفريق (جملة):</label>
+                    <select id="admin-q-limit" class="w-full vibrant-input p-2 rounded-xl text-base outline-none font-bold"></select>
+                </div>
+                <div class="bg-sky-800/60 p-4 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-1.5 text-xs underline">وقت الإجابة:</label>
+                    <select id="admin-timer-select" class="w-full vibrant-input p-2 rounded-xl text-base outline-none font-bold">
+                        <option value="30">30 ثانية</option>
+                        <option value="45">45 ثانية</option>
+                        <option value="60">60 ثانية</option>
+                    </select>
+                </div>
+                <div class="bg-sky-800/60 p-4 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-1.5 text-xs underline">عدد الفرق:</label>
+                    <select id="admin-teams-count" class="w-full vibrant-input p-2 rounded-xl text-base outline-none font-bold" onchange="window.handleTeamCountChange(this.value)">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-sky-950/60 p-8 rounded-[3rem] border-4 border-fbbf24 mb-10 shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-white font-black text-xl mb-3 underline">1. اختر المحور للتعديل:</h3>
+                        <select id="admin-category-select" class="vibrant-input w-full p-3 rounded-xl text-lg font-black" onchange="window.updateAdminPanel()">
+                            <option value="0">القرآن الكريم وتجويده</option>
+                            <option value="1">السنة النبوية</option>
+                            <option value="2">العقيدة</option>
+                            <option value="3">الفقه</option>
+                            <option value="4">السيرة</option>
+                            <option value="5">القيم والأخلاق</option>
+                        </select>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-black text-xl mb-3 underline text-yellow-400">2. عدد أسئلة هذا المحور:</h3>
+                        <select id="admin-cat-q-count" class="vibrant-input w-full p-3 rounded-xl text-lg font-black border-yellow-400" onchange="window.handleIndividualCatCountChange(this.value)">
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-sky-950/60 p-6 rounded-[2.5rem] border-4 border-fbbf24 mb-10 shadow-2xl">
+                <h3 class="text-fbbf24 font-black text-xl mb-4 underline">أسماء الفرق:</h3>
+                <div id="team-names-inputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <h3 class="text-white font-black text-2xl mb-6 underline decoration-wavy italic text-right">تحرير أسئلة المحور المختار:</h3>
+            <div id="admin-questions-list" class="space-y-8 mb-16"></div>
+            
+            <div class="mt-10 flex justify-center sticky bottom-0 bg-sky-900/95 py-6 border-t-4 border-fbbf24 rounded-b-[3rem] z-10">
+                <button onclick="window.saveAllSettings()" class="bg-green-500 hover:bg-green-600 text-white px-16 py-3 rounded-full font-black text-2xl shadow-2xl transform transition hover:scale-105 active:scale-95 border-4 border-white">💾 حفظ التعديلات والبدء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Winner Modal -->
+    <div id="winner-modal" class="fixed inset-0 hidden flex items-center justify-center z-[70] p-4 text-center" style="background: rgba(3, 105, 161, 0.95); backdrop-filter: blur(25px);">
+        <div class="glass-panel-vibrant w-full max-w-3xl rounded-[4rem] p-12 md:p-16 border-[8px] border-fbbf24 shadow-[0_0_150px_rgba(251,191,36,0.6)] overflow-y-auto max-h-[95vh]">
+            <h2 class="ramadan-title text-5xl md:text-7xl mb-6 font-black italic text-white tracking-widest">🏆 البطل الفائز 🏆</h2>
+            <div id="winner-name" class="text-5xl md:text-[6rem] font-black mb-6 text-white drop-shadow-2xl break-words">---</div>
+            <div id="winner-score" class="text-3xl text-fbbf24 mb-10 italic font-black">بمجموع --- نقطة</div>
+            <button onclick="window.resetSession()" class="bg-fbbf24 text-black px-12 py-5 rounded-full font-black text-3xl md:text-4xl shadow-2xl border-4 border-white hover:scale-105 transition w-full max-w-md">العودة للرئيسية 🔄</button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
